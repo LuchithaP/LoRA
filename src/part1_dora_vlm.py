@@ -21,6 +21,7 @@
 
 # %%
 #!pip -q install "transformers>=4.51,<5" "peft>=0.15" accelerate datasets
+#!pip -q uninstall -y torchao   # Colab ships an old torchao that makes recent peft refuse to build LoRA layers
 
 # %%
 import os, sys, re, json, math, random, time, string, gc
