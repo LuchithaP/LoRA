@@ -65,7 +65,8 @@ if SMOKE:
     rows = list(stream.take(N_TRAIN + N_TEST))
     train_ds, test_ds = rows[:N_TRAIN], rows[N_TRAIN:]
 else:
-    ds = load_dataset("merve/vqav2-small", data_files={"validation": SHARD}, split="validation").shuffle(seed=SEED)
+    ds = load_dataset("merve/vqav2-small", data_files={"validation": SHARD}, split="validation",
+                      verification_mode="no_checks").shuffle(seed=SEED)
     train_ds = ds.select(range(N_TRAIN))
     test_ds = ds.select(range(N_TRAIN, N_TRAIN + N_TEST))
 print("train", len(train_ds), "test", len(test_ds))
@@ -101,6 +102,8 @@ tokzr = processor.tokenizer
 PROMPT = "{q} Answer with a single word or short phrase."
 
 def load_model():
+    if not SMOKE and DEVICE != "cuda":
+        raise RuntimeError("Full training requires a CUDA GPU. Select a T4 GPU in Colab; set SMOKE=1 only for the CPU smoke test.")
     m = Idefics3ForConditionalGeneration.from_pretrained(MODEL_ID, torch_dtype=torch.float32).to(DEVICE)
     m.generation_config.do_sample = False
     return m
